@@ -81,6 +81,32 @@ providers:
           cacheWrite: 0
         compat:
           supportsDeveloperRole: true
+  # Thinking Machines Inkling 2 Small over the completions API — fourth
+  # free option next to GLM, DeepSeek and Muse, vision-capable like them.
+  # Verified live: developer role, function tools with reasoning effort,
+  # image input, reasoning_content on the way back; also served on
+  # /v1/responses and the anthropic endpoint. Context 1048576 confirmed by
+  # the API's overflow error; 64K output assumed like the siblings.
+  enmaas-inkling:
+    baseUrl: https://api.enmaas.devshift.net/v1
+    apiKey: "!cat {{ home }}/.secrets/enmaas-key"
+    api: openai-completions
+    models:
+      - id: rits/thinkingmachines/Inkling-2-Small
+        name: Inkling 2 Small (EnMaaS)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
+        cost:
+          input: 0
+          output: 0
+          cacheRead: 0
+          cacheWrite: 0
+        compat:
+          supportsDeveloperRole: true
   # Gemini 4 Neon over the completions API — the paid heavy-reasoning
   # alternative to enmaas-anthropic's claude-opus-5-5. Verified live: function
   # tools with reasoning_effort, image input, streaming, developer role.

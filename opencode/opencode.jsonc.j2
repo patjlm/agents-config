@@ -405,6 +405,33 @@
             }
           }
         },
+        // Fourth free option: Thinking Machines Inkling 2 Small,
+        // vision-capable like DeepSeek and Muse. Verified live on
+        // /v1/chat/completions: function tools plus reasoning effort, image
+        // input, developer role; context 1048576 confirmed via the API's
+        // overflow error. Also served on /v1/responses and the anthropic
+        // endpoint. Never add the [1m] suffix here — that is a Claude Code
+        // alias for the same 1M window and 404s elsewhere.
+        "rits/thinkingmachines/Inkling-2-Small": {
+          "name": "Inkling 2 Small",
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          },
+          "capabilities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          // Free on EnMaaS, like GLM, DeepSeek and Muse.
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          }
+        },
         // Third free option: Meta Muse Spark Open (816B total / 42B active,
         // NVFP4), vision-capable like DeepSeek. Verified live on
         // /v1/chat/completions: function tools plus reasoning effort, image

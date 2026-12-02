@@ -76,6 +76,30 @@
         }
       ]
     },
+    "enmaas-inkling": {
+      "baseUrl": "https://api.enmaas.devshift.net/v1",
+      "apiKey": "!cat {{ home }}/.secrets/enmaas-key",
+      "api": "openai-completions",
+      "models": [
+        {
+          "id": "rits/thinkingmachines/Inkling-2-Small",
+          "name": "Inkling 2 Small (EnMaaS)",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 65536,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "compat": {
+            "supportsDeveloperRole": true
+          }
+        }
+      ]
+    },
     "enmaas-google": {
       "baseUrl": "https://api.enmaas.devshift.net/v1",
       "apiKey": "!cat {{ home }}/.secrets/enmaas-key",

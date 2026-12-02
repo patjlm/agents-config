@@ -654,11 +654,13 @@ MCP_PLUGIN_TARGET = CLAUDE_SRC / "plugins" / "mcp" / ".mcp.json"
 # machine-wide, so this installer never writes it: it reports the required
 # content and lets a human apply it. Only GLM, DeepSeek and Muse Spark are
 # free on EnMaaS (the gpt/gemini/claude models bill at negotiated rates we
+# free on EnMaaS (the gpt/gemini/claude models bill at negotiated rates we
 # don't know).
 ENMAAS_FREE_MODELS = (
     "rits/zai-org/glm-5-3",
     "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
     "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+    "rits/thinkingmachines/Inkling-2-Small",
 )
 CLAUDE_MANAGED_DIR = Path(
     "/Library/Application Support/ClaudeCode" if sys.platform == "darwin" else "/etc/claude-code"
@@ -1014,8 +1016,8 @@ CODEX_HOME = HOME / ".codex"
 # config.toml since codex 0.134): name -> (model, reasoning effort). config.toml
 # sets the DeepSeek default's medium effort globally, so each profile pins its
 # model's own codex default (as of codex 0.162) instead of inheriting it. The
-# glm, deepseek and muse profiles are the EnMaaS options next to each other
-# (see CODEX_SYNTH_MODELS for accepted effort levels).
+# glm, deepseek, muse and inkling profiles are the EnMaaS options next to
+# each other (see CODEX_SYNTH_MODELS for accepted effort levels).
 CODEX_PROFILES = {
     "gpt-luna": ("gpt-6-luna", "medium"),
     "gpt-sol": ("gpt-6-sol", "medium"),
@@ -1023,6 +1025,7 @@ CODEX_PROFILES = {
     "glm": ("rits/zai-org/glm-5-3", "high"),
     "deepseek": ("rits/deepseek-ai/DeepSeek-V4.1-Flash-1017", "medium"),
     "muse": ("rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4", "medium"),
+    "inkling": ("rits/thinkingmachines/Inkling-2-Small", "medium"),
 }
 
 # {env:VAR} as a whole value (env entries in mcp/servers.jsonc)
@@ -1035,10 +1038,11 @@ ENV_VALUE_RE = re.compile(r"\{env:([A-Za-z_][A-Za-z0-9_]*)\}")
 # carry ~18K-char system prompts — too bulky and version-bound to commit).
 CODEX_CATALOG = CODEX_HOME / "model-catalog.json"
 # EnMaaS models absent from codex's bundled catalog: slug -> catalog spec.
-# GLM offers high effort only; DeepSeek Flash and Muse Spark accept
-# low/medium/high (verified against /v1/responses) and default to medium.
-# input_modalities gates image attachments: DeepSeek and Muse Spark take
-# images over /v1/responses (verified), GLM does not.
+# GLM offers high effort only; DeepSeek Flash, Muse Spark and Inkling 2
+# Small accept low/medium/high (verified against /v1/responses) and default
+# to medium. input_modalities gates image attachments: DeepSeek, Muse Spark
+# and Inkling 2 Small take images over /v1/responses (verified), GLM does
+# not.
 CODEX_SYNTH_MODELS = {
     "rits/zai-org/glm-5-3": {
         "display_name": "GLM 5.3",
@@ -1062,6 +1066,16 @@ CODEX_SYNTH_MODELS = {
     },
     "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4": {
         "display_name": "Muse Spark Open 816B",
+        "default_reasoning_level": "medium",
+        "supported_reasoning_levels": [
+            {"effort": "low", "description": "Light reasoning for quick answers"},
+            {"effort": "medium", "description": "Balanced reasoning depth"},
+            {"effort": "high", "description": "Greater reasoning depth for complex problems"},
+        ],
+        "input_modalities": ["text", "image"],
+    },
+    "rits/thinkingmachines/Inkling-2-Small": {
+        "display_name": "Inkling 2 Small",
         "default_reasoning_level": "medium",
         "supported_reasoning_levels": [
             {"effort": "low", "description": "Light reasoning for quick answers"},
@@ -1114,7 +1128,8 @@ def codex_model_catalog() -> str | None:
         by_slug = {m["slug"]: m for m in bundled["models"]}
         template = by_slug[CODEX_GLM_TEMPLATE]
         # profile models present in the bundled catalog (the EnMaaS-only
-        # ones — GLM, DeepSeek — are synthesized from the template instead)
+        # ones — GLM, DeepSeek, Muse, Inkling — are synthesized from the
+        # template instead)
         entries = [
             by_slug[model]
             for model, _ in CODEX_PROFILES.values()
