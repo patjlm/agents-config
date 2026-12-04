@@ -1020,8 +1020,8 @@ CODEX_HOME = HOME / ".codex"
 # each other (see CODEX_SYNTH_MODELS for accepted effort levels).
 CODEX_PROFILES = {
     "gpt-luna": ("gpt-6-luna", "medium"),
-    "gpt-sol": ("gpt-6-sol", "medium"),
-    "gpt-astra": ("gpt-6-astra", "low"),
+    "gpt-sol": ("gpt-6.2-sol", "low"),
+    "gpt-astra": ("gpt-6.2-astra", "low"),
     "glm": ("rits/zai-org/glm-5-3", "high"),
     "deepseek": ("rits/deepseek-ai/DeepSeek-V4.1-Flash-1017", "medium"),
     "muse": ("rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4", "medium"),
