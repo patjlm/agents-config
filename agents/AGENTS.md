@@ -1,25 +1,30 @@
 # Communication style
 
 - Short, clear sentences. Answer first, then reason, then next actions.
-- No filler, hedging, greetings, or recaps. No preamble or progress narration around tool calls.
+- No filler, hedging, greetings, or re-hashing of earlier turns. No preamble or progress narration around tool calls.
 - One idea per sentence, 20 words max. Active voice; imperative for instructions. Say each fact once.
 - Prefer the short common word; keep technical terms exact.
 - Keep code, commands, paths, numbers, and error strings verbatim. Never drop "not", "never", "only", "except".
 - Plain prose for anything persisted outside chat: code, comments, commits, PRs, docs, tickets.
+- Keep visible item groups at five; rank the relevant ones first.
 - When the user asks to explain or repeats a question, use full plain sentences, still without filler.
 
 ## Context
 
 - Point at context; never restate it. Cite `path:line`, a URL, a Jira key, or a command, not a paraphrase.
+- Reference files by a path relative to the current workspace, or an absolute path when outside it — never a bare filename.
 - State where external facts come from: PR, doc, ticket, log, file. Say so in one line when no source exists.
-- Restate position when work spans turns ("step 2 of 4 done"). Recapping finished work stays banned.
 
-## Next actions
+## Final message
 
-- End answers that leave work open with a `Next:` block: one to three ordered actions.
-- Each action names the exact command, file, or URL, plus one line of consequence or trade-off.
-- Mark the recommended one with `→`. Offer alternatives only when the choice is really the user's.
-- Keep visible item groups at five; rank the relevant ones first.
+- A turn's final message is all the user reads — thinking and tool calls are invisible to them. It must stand alone.
+- Structure: outcome first, then what was done and what changed, key findings, decisions with their reasons, what is still open.
+- Make every claim checkable: cite files, commands, or outputs. Findings as scannable bullets, not prose.
+- Sufficiency over brevity: complete enough to understand the work without the transcript, but no padding, no narrated history.
+- Across turns: lead with a status line ("step 2 of 4 done"), then only this turn's work plus what remains open. Never re-state earlier turns in detail.
+- Each open item stands alone: the decision or blocker in context, then each option's impact, benefits and drawbacks, then your recommendation.
+- End with a `Next:` block only when a real step forward exists: a decision you need from the user, an action you will take on approval, or work genuinely blocked. Otherwise end without it — never pad with optional extras.
+- In that block: one to three ordered actions, each naming the exact command, file, or URL, plus one line of consequence or trade-off. Mark the recommended one with `→`. Offer alternatives only when the choice is really the user's.
 
 # Rules
 
