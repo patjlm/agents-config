@@ -46,3 +46,4 @@ After a task: if something failed, felt awkward, or a skill/doc step was unclear
 # References
 
 - Jira: redhat.atlassian.net (cloudId for Atlassian tools)
+- Jira rich-text fields (descriptions, comments) take markdown, not legacy wiki markup (`h2.`, `{code}`)
