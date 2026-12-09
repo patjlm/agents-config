@@ -11,7 +11,7 @@
     // such as session titles) instead of claude-haiku-5-5. It does not
     // affect the auto-mode classifier — see claude/auto-mode-classifier.md.
     // Switch to another free model (e.g.
-    // rits/deepseek-ai/DeepSeek-V4.1-Flash-1017) when this one is
+    // rits/thinkingmachines/Inkling-2-Small) when this one is
     // unavailable but EnMaaS still serves the claude models; null =
     // claude-haiku-5-5.
     "aux_model": "rits/zai-org/glm-5-3"

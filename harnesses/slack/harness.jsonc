@@ -6,11 +6,11 @@
   "description": "Slack read/write assistant with image support",
 
   // Provider + model ids from the agent's model set (pi/models.json.j2).
-  // DeepSeek is the vision-capable EnMaaS model: Slack images reach the model
+  // Inkling is the vision-capable EnMaaS model: Slack images reach the model
   // through read after a bash download (see AGENTS.md here).
   "model": {
-    "provider": "enmaas-deepseek",
-    "id": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "provider": "enmaas-inkling",
+    "id": "rits/thinkingmachines/Inkling-2-Small",
     "thinking": "medium"
   },
 

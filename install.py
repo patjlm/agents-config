@@ -652,13 +652,11 @@ MCP_PLUGIN_TARGET = CLAUDE_SRC / "plugins" / "mcp" / ".mcp.json"
 # Code has no such key for user settings — it honors `modelPricing.overrides`
 # only from the managed (policy-tier) settings file, which is root-owned and
 # machine-wide, so this installer never writes it: it reports the required
-# content and lets a human apply it. Only GLM, DeepSeek and Muse Spark are
-# free on EnMaaS (the gpt/gemini/claude models bill at negotiated rates we
-# free on EnMaaS (the gpt/gemini/claude models bill at negotiated rates we
-# don't know).
+# content and lets a human apply it. Only GLM, Muse Spark and Inkling 2
+# Small are free on EnMaaS (the gpt/gemini/claude models bill at negotiated
+# rates we don't know).
 ENMAAS_FREE_MODELS = (
     "rits/zai-org/glm-5-3",
-    "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
     "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
     "rits/thinkingmachines/Inkling-2-Small",
 )
@@ -1014,16 +1012,15 @@ CODEX_HOME = HOME / ".codex"
 # Model profiles rendered as ~/.codex/<name>.config.toml, activated with
 # `codex --profile <name>` (profiles are separate files layered over
 # config.toml since codex 0.134): name -> (model, reasoning effort). config.toml
-# sets the DeepSeek default's medium effort globally, so each profile pins its
-# model's own codex default (as of codex 0.162) instead of inheriting it. The
-# glm, deepseek, muse and inkling profiles are the EnMaaS options next to
+# sets the Inkling default's medium effort globally, so each profile pins
+# its model's own codex default (as of codex 0.162) instead of inheriting it.
+# The glm, muse and inkling profiles are the EnMaaS options next to
 # each other (see CODEX_SYNTH_MODELS for accepted effort levels).
 CODEX_PROFILES = {
     "gpt-luna": ("gpt-6-luna", "medium"),
     "gpt-sol": ("gpt-6.2-sol", "low"),
     "gpt-astra": ("gpt-6.2-astra", "low"),
     "glm": ("rits/zai-org/glm-5-3", "high"),
-    "deepseek": ("rits/deepseek-ai/DeepSeek-V4.1-Flash-1017", "medium"),
     "muse": ("rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4", "medium"),
     "inkling": ("rits/thinkingmachines/Inkling-2-Small", "medium"),
 }
@@ -1038,9 +1035,9 @@ ENV_VALUE_RE = re.compile(r"\{env:([A-Za-z_][A-Za-z0-9_]*)\}")
 # carry ~18K-char system prompts — too bulky and version-bound to commit).
 CODEX_CATALOG = CODEX_HOME / "model-catalog.json"
 # EnMaaS models absent from codex's bundled catalog: slug -> catalog spec.
-# GLM offers high effort only; DeepSeek Flash, Muse Spark and Inkling 2
-# Small accept low/medium/high (verified against /v1/responses) and default
-# to medium. input_modalities gates image attachments: DeepSeek, Muse Spark
+# GLM offers high effort only; Muse Spark and Inkling 2 Small accept
+# low/medium/high (verified against /v1/responses) and default
+# to medium. input_modalities gates image attachments: Muse Spark
 # and Inkling 2 Small take images over /v1/responses (verified), GLM does
 # not.
 CODEX_SYNTH_MODELS = {
@@ -1053,16 +1050,6 @@ CODEX_SYNTH_MODELS = {
                 "description": "Greater reasoning depth for complex problems",
             }
         ],
-    },
-    "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017": {
-        "display_name": "DeepSeek V4.1 Flash",
-        "default_reasoning_level": "medium",
-        "supported_reasoning_levels": [
-            {"effort": "low", "description": "Light reasoning for quick answers"},
-            {"effort": "medium", "description": "Balanced reasoning depth"},
-            {"effort": "high", "description": "Greater reasoning depth for complex problems"},
-        ],
-        "input_modalities": ["text", "image"],
     },
     "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4": {
         "display_name": "Muse Spark Open 816B",
@@ -1089,11 +1076,11 @@ CODEX_SYNTH_MODELS = {
 # fields codex requires (found by elimination, codex 0.162) plus its system
 # prompt. Every GPT-specific capability flag is left out so codex falls back
 # to plain defaults — copying them breaks vLLM backends like GLM's and
-# DeepSeek's (supports_search_tool → "Unsupported input item type:
+# Muse's (supports_search_tool → "Unsupported input item type:
 # additional_tools", apply_patch_tool_type freeform → "Custom tools with a
 # grammar format are not supported"). input_modalities is the exception: it
-# only tells codex the backend takes images (verified for DeepSeek and Muse
-# Spark over /v1/responses) and is declared per model in
+# only tells codex the backend takes images (verified for Muse Spark and
+# Inkling 2 Small over /v1/responses) and is declared per model in
 # CODEX_SYNTH_MODELS.
 CODEX_GLM_TEMPLATE = "gpt-6-luna"
 CODEX_GLM_KEYS = (
@@ -1128,7 +1115,7 @@ def codex_model_catalog() -> str | None:
         by_slug = {m["slug"]: m for m in bundled["models"]}
         template = by_slug[CODEX_GLM_TEMPLATE]
         # profile models present in the bundled catalog (the EnMaaS-only
-        # ones — GLM, DeepSeek, Muse, Inkling — are synthesized from the
+        # ones — GLM, Muse, Inkling — are synthesized from the
         # template instead)
         entries = [
             by_slug[model]
@@ -1363,10 +1350,10 @@ def pi_mcp_json(servers: dict, agent: str) -> str:
 OMP_HOME = HOME / ".omp" / "agent"
 OMP_GLM_PROVIDER = "enmaas-glm"
 OMP_GLM_MODEL = "rits/zai-org/glm-5-3"
-# main model: DeepSeek (vision-capable) with GLM as the passively
+# main model: Inkling 2 Small (vision-capable) with GLM as the passively
 # reviewing advisor (omp's advisor runtime) — both free on EnMaaS
-OMP_DEEPSEEK_PROVIDER = "enmaas-deepseek"
-OMP_DEEPSEEK_MODEL = "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+OMP_MAIN_PROVIDER = "enmaas-inkling"
+OMP_MAIN_MODEL = "rits/thinkingmachines/Inkling-2-Small"
 # enmaas-off fallback: direct OpenAI via the key file (same secret and
 # default model as opencode's fallback) — advisor dropped, the single
 # fallback model would only review itself
@@ -1381,7 +1368,7 @@ OMP_SHARED_EXTENSION = REPO / "pi" / "extensions" / "gemini-thought-signature.ts
 
 
 def set_omp_model_roles(config: dict, check_only: bool) -> None:
-    """Route omp's model roles — EnMaaS DeepSeek as the main model with
+    """Route omp's model roles — EnMaaS Inkling 2 Small as the main model with
     GLM as advisor (advisor runtime enabled) when enmaas is on
     (config.jsonc), direct OpenAI via the key file otherwise (same
     fallback as opencode) — surgically.
@@ -1410,7 +1397,7 @@ def set_omp_model_roles(config: dict, check_only: bool) -> None:
     advisor = advisor if isinstance(advisor, dict) else {}
     if config["enmaas"]["enabled"]:
         wanted_roles = {
-            "default": f"{OMP_DEEPSEEK_PROVIDER}/{OMP_DEEPSEEK_MODEL}",
+            "default": f"{OMP_MAIN_PROVIDER}/{OMP_MAIN_MODEL}",
             "advisor": f"{OMP_GLM_PROVIDER}/{OMP_GLM_MODEL}",
         }
         wanted_advisor_enabled = True

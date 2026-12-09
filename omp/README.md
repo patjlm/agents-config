@@ -22,10 +22,10 @@ lags that.
 ## Verifying the install
 
 ```sh
-omp models list                 # enmaas-glm/deepseek/muse/openai/anthropic (+ openai-key) providers
-omp config list | grep -E "modelRoles|advisor"   # default: enmaas-deepseek/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017,
+omp models list                 # enmaas-glm/muse/inkling/openai/anthropic (+ openai-key) providers
+omp config list | grep -E "modelRoles|advisor"   # default: enmaas-inkling/rits/thinkingmachines/Inkling-2-Small,
                                   # advisor: enmaas-glm/rits/zai-org/glm-5-3, advisor.enabled: true
-omp -p "Reply with exactly: ok"     # live EnMaaS DeepSeek round-trip
+omp -p "Reply with exactly: ok"     # live EnMaaS Inkling round-trip
 # anthropic provider (one per model family):
 omp -p --no-session --model enmaas-anthropic/claude-opus-5-5 -- "Reply with exactly: ok"
 omp -p --no-session --model enmaas-anthropic/claude-sonnet-5-5 -- "Reply with exactly: ok"
@@ -62,7 +62,7 @@ gateway. Model ids are the plain Anthropic ones; they don't appear in
 
 omp's advisor runtime pairs a second model (the `advisor` model role)
 that passively reviews each turn and injects notes. `install.py` wires
-DeepSeek as the main model with GLM as the advisor (`advisor.enabled:
+Inkling 2 Small as the main model with GLM as the advisor (`advisor.enabled:
 true`) — both free on EnMaaS, so the extra per-turn review costs
 latency only. Toggle per session with `--advisor`/`--no-advisor` or
 `/advisor` in the TUI. When `enmaas.enabled=false` the advisor role is
@@ -72,10 +72,7 @@ dropped (the single openai-key fallback would only review itself).
 
 - **Proven live**: GLM 5.3 via `enmaas-glm` (completions API,
   `supportsDeveloperRole: false`, zeroed penalties — colleague-proven
-  flags, verified with a real completion). DeepSeek V4.1 Flash via
-  `enmaas-deepseek` (completions API — developer role, penalties, image
-  input, and function tools all verified directly against the API; no
-  compat flags needed, unlike GLM). Muse Spark Open 816B via
+  flags, verified with a real completion). Muse Spark Open 816B via
   `enmaas-muse` (completions API — developer role, function tools with
   reasoning effort, image input, reasoning content all verified against
   the API; `/v1/responses` and `/v1/messages` answer too).

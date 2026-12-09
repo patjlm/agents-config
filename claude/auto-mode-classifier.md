@@ -35,10 +35,12 @@ Resolution order, first match wins:
    model is a 1M model.
 5. Otherwise the session model.
 
-Our config pins step 2 to `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017[1m]`
+Our config pins step 2 to `rits/thinkingmachines/Inkling-2-Small[1m]`
 while EnMaaS is on, so stage 1 requests that id; with the line commented out
 the stage 1 request is `claude-sonnet-5[1m]` (session model `glm-5-3[1m]`,
-`[1m]` re-appended).
+`[1m]` re-appended). The pin was `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017[1m]`
+until DeepSeek's deprecation; its measurements below are kept as the
+historical record — Inkling's classifier latency is not yet measured.
 
 Demotion: one stage-1 failure on the sonnet-5 default (any error kind except
 `http_401`) sets `externalSonnet5Probe=demoted`, and the rest of the process
@@ -47,6 +49,9 @@ config gets no such fallback — its failure makes auto mode deny
 (`fail closed`).
 
 ## Measured 2026-11-06 (EnMaaS, auto mode, classifier model per stage)
+
+DeepSeek rows predate its deprecation; the current pin is Inkling 2 Small
+(unmeasured — expect similar behavior: free, 1M window, vision-capable).
 
 | setting | stage 1 | stage 2 | latency s1 / s2 |
 | --- | --- | --- | --- |
@@ -79,9 +84,10 @@ denies. Validate substitution tests against the request line
   `CLAUDE_CODE_AUTO_MODE_MODEL`. This is the narrow knob: classifier only,
   no alias side effects, and it beats the sonnet-5 default on nothing but
   cost.
-- Pin `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017[1m]` (current setting):
-  ~1.3s stage 1, i.e. sonnet-5 speed on the free model. GLM works but is
-  12x slower (15.6-27.7s), so it is the fallback, not the pick.
+- Pin `rits/thinkingmachines/Inkling-2-Small[1m]` (current setting; the
+  deprecated DeepSeek measured ~1.3s stage 1, sonnet-5 speed on the free
+  model). GLM works but is 12x slower (15.6-27.7s), so it is the fallback,
+  not the pick.
 - Use the `[1m]` form. A pinned id is passed verbatim — the automatic `[1m]`
   rewrite only applies to the sonnet-5 default — and the classifier prompt
   carries the whole transcript, so the base id risks an over-window error
@@ -90,7 +96,8 @@ denies. Validate substitution tests against the request line
   action until it is back. Comment the line out to return to the billed
   sonnet-5 default, which degrades to the session model instead.
 - Only inside the EnMaaS config branch. With `enmaas.enabled=false` (Vertex)
-  the DeepSeek id doesn't exist, and a pinned classifier would fail closed.
+  the pinned EnMaaS id doesn't exist, and a pinned classifier would fail
+  closed.
 - Unverified: whether `modelSettings.<model>.effortLevel` reaches the
   classifier request. The classifier request sets no effort field itself;
   our `modelSettings.claude-sonnet-5` entry governs main-loop requests.
@@ -121,9 +128,9 @@ denies. Validate substitution tests against the request line
 ## Cost
 
 Classifier calls go wherever `ANTHROPIC_BASE_URL` points, and they cost the
-same as any other call to that model. **On EnMaaS only GLM and DeepSeek are
-free; Claude (and GPT/Gemini) draw on the user's quota exactly like the
-Vertex path does.** So the default setup spends quota: `claude-sonnet-5`
+same as any other call to that model. **On EnMaaS only GLM, Muse Spark and
+Inkling 2 Small are free; Claude (and GPT/Gemini) draw on the user's quota
+exactly like the Vertex path does.** So the default setup spends quota: `claude-sonnet-5`
 classifies every command that auto mode does not skip, and each stage-1
 prompt carries the ~138k-char monitor system prompt plus transcript (~35k
 tokens, prompt caching requested).
@@ -137,8 +144,8 @@ Consequences:
   and a session on `claude-sonnet-5-5` still classifies on
   `claude-sonnet-5`, since the 5.5 models are excluded.
 - Pinning the classifier to a free EnMaaS model with
-  `CLAUDE_CODE_AUTO_MODE_MODEL` is the quota-free option, and DeepSeek makes
-  it latency-free too (~1.3s per decision).
+  `CLAUDE_CODE_AUTO_MODE_MODEL` is the quota-free option (DeepSeek also
+  measured latency-free at ~1.3s per decision; Inkling unmeasured).
 - Claude 2.1.318 shows a notice when the server-side review isn't reaching
   the session: classifier requests "are billed as before" and the session is
   "not eligible" for the no-charge path. That is our case with EnMaaS.

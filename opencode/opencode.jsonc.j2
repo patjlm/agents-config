@@ -3,10 +3,10 @@
   // A "*" can span spaces, so middle wildcards can match unintended commands if an
   // argument contains a verb-like word. See the git -C and gcloud rules below.
   "$schema": "https://opencode.ai/config.json",
-  // Default model: EnMaaS DeepSeek V4.1 Flash (free, vision-capable), or
+  // Default model: EnMaaS Inkling 2 Small (free, vision-capable), or
   // openai/gpt-6-luna when enmaas is disabled (config.jsonc) — used for
   // model + build/title/compaction/summary agents.
-  {% set default_model = "enmaas-free/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017" if enmaas_enabled else "openai/gpt-6-luna" %}
+  {% set default_model = "enmaas-free/rits/thinkingmachines/Inkling-2-Small" if enmaas_enabled else "openai/gpt-6-luna" %}
   // Instructions: ~/.config/opencode/AGENTS.md is auto-loaded (common +
   // opencode-specific guidelines). Don't also list ~/.agents/AGENTS.md under
   // "instructions" — it holds the same common text and would load twice.
@@ -381,32 +381,9 @@
             }
           }
         },
-        // Secondary option next to GLM — vision-capable (verified: image
-        // input works over /v1/chat/completions), unlike GLM. Limits not
-        // exposed by the EnMaaS API; announced 1M context, 64K output
-        // assumed like GLM.
-        "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017": {
-          "name": "DeepSeek V4.1 Flash 1017",
-          "limit": {
-            "context": 1048576,
-            "output": 65536
-          },
-          "capabilities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          },
-          // Free on EnMaaS, like GLM.
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cache": {
-              "read": 0,
-              "write": 0
-            }
-          }
-        },
-        // Fourth free option: Thinking Machines Inkling 2 Small,
-        // vision-capable like DeepSeek and Muse. Verified live on
+        // Second free option: Thinking Machines Inkling 2 Small — the
+        // default since DeepSeek's deprecation. Vision-capable like Muse.
+        // Verified live on
         // /v1/chat/completions: function tools plus reasoning effort, image
         // input, developer role; context 1048576 confirmed via the API's
         // overflow error. Also served on /v1/responses and the anthropic
@@ -422,7 +399,7 @@
             "input": ["text", "image"],
             "output": ["text"]
           },
-          // Free on EnMaaS, like GLM, DeepSeek and Muse.
+          // Free on EnMaaS, like GLM and Muse.
           "cost": {
             "input": 0,
             "output": 0,
@@ -433,7 +410,7 @@
           }
         },
         // Third free option: Meta Muse Spark Open (816B total / 42B active,
-        // NVFP4), vision-capable like DeepSeek. Verified live on
+        // NVFP4), vision-capable like Inkling. Verified live on
         // /v1/chat/completions: function tools plus reasoning effort, image
         // input, developer role. Never add the [1m] suffix here — that is a
         // Claude Code alias for the same 1M window and 404s elsewhere.
@@ -449,7 +426,7 @@
             "input": ["text", "image"],
             "output": ["text"]
           },
-          // Free on EnMaaS, like GLM and DeepSeek.
+          // Free on EnMaaS, like GLM and Inkling.
           "cost": {
             "input": 0,
             "output": 0,

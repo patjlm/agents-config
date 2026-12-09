@@ -29,34 +29,9 @@ providers:
         samplingParams:
           frequency_penalty: 0
           presence_penalty: 0
-  # DeepSeek V4.1 Flash over the completions API — secondary option next to
-  # GLM. Unlike GLM's vLLM backend it accepts the developer role and
-  # sampling penalties natively (verified), so compat only declares that;
-  # it also takes image input. Limits not exposed by the EnMaaS API;
-  # announced 1M context, 64K output assumed like GLM.
-  enmaas-deepseek:
-    baseUrl: https://api.enmaas.devshift.net/v1
-    apiKey: "!cat {{ home }}/.secrets/enmaas-key"
-    api: openai-completions
-    models:
-      - id: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-        name: DeepSeek V4.1 Flash 1017 (EnMaaS)
-        reasoning: true
-        input:
-          - text
-          - image
-        contextWindow: 1048576
-        maxTokens: 65536
-        cost:
-          input: 0
-          output: 0
-          cacheRead: 0
-          cacheWrite: 0
-        compat:
-          supportsDeveloperRole: true
   # Meta Muse Spark Open (816B total / 42B active, NVFP4) over the
-  # completions API — third free option next to GLM and DeepSeek, and
-  # vision-capable like DeepSeek. Verified live: developer role, function
+  # completions API — second free option next to GLM and Inkling, and
+  # vision-capable like them. Verified live: developer role, function
   # tools with reasoning effort, image input, reasoning_content on the way
   # back. Never use the [1m] suffix here — that is a Claude Code alias for
   # the same 1M window, and EnMaaS 404s on it. Limits not exposed by the
@@ -81,8 +56,9 @@ providers:
           cacheWrite: 0
         compat:
           supportsDeveloperRole: true
-  # Thinking Machines Inkling 2 Small over the completions API — fourth
-  # free option next to GLM, DeepSeek and Muse, vision-capable like them.
+  # Thinking Machines Inkling 2 Small over the completions API — the
+  # default main model (next to GLM and Muse) since DeepSeek's
+  # deprecation, vision-capable like them.
   # Verified live: developer role, function tools with reasoning effort,
   # image input, reasoning_content on the way back; also served on
   # /v1/responses and the anthropic endpoint. Context 1048576 confirmed by
@@ -153,7 +129,8 @@ providers:
   # function tools with reasoning effort (same finding as opencode/codex).
   # These entries are constructed from our opencode limits, not proven by
   # the colleague config the GLM entry came from. No cost block: EnMaaS bills
-  # them at negotiated rates we don't know (only GLM and DeepSeek are free).
+  # them at negotiated rates we don't know (only GLM, Muse and Inkling are
+  # free).
   enmaas-openai:
     baseUrl: https://api.enmaas.devshift.net/v1
     apiKey: "!cat {{ home }}/.secrets/enmaas-key"
@@ -192,7 +169,7 @@ providers:
   # - compat.supportsContextManagement: false — the gateway rejects the
   #   experimental context_management field.
   # No cost block: EnMaaS bills these at negotiated rates we don't know (only
-  # GLM and DeepSeek are free).
+  # GLM, Muse and Inkling are free).
   enmaas-anthropic:
     baseUrl: https://api.enmaas.devshift.net
     apiKey: "!cat {{ home }}/.secrets/enmaas-key"

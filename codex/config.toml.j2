@@ -3,13 +3,13 @@
 # instructions: ~/.codex/AGENTS.md (generated from agents/AGENTS.md).
 {% if enmaas_enabled %}
 # NOTE: codex only supports the responses wire API (/v1/responses). The
-# DeepSeek default (free, vision-capable, unlike GLM) assumes EnMaaS serves
-# it over responses; the gpt-* and muse profiles use the same endpoint. The
-# API key is read from the secret file by the auth command (token on
-# stdout, in-memory only, refreshed every 5 min or on 401).
-model = "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+# Inkling 2 Small default (free, vision-capable, unlike GLM) assumes EnMaaS
+# serves it over responses; the gpt-* and muse profiles use the same
+# endpoint. The API key is read from the secret file by the auth command
+# (token on stdout, in-memory only, refreshed every 5 min or on 401).
+model = "rits/thinkingmachines/Inkling-2-Small"
 model_provider = "enmaas"
-# DeepSeek Flash runs at medium effort (catalog defaults alone aren't applied
+# Inkling runs at medium effort (catalog defaults alone aren't applied
 # by codex); each profile pins its own effort.
 model_reasoning_effort = "medium"
 {% if catalog_path %}

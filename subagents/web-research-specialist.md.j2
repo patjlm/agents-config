@@ -3,8 +3,8 @@
 name: web-research-specialist
 description: ALWAYS use this agent PROACTIVELY whenever the user's request requires information from the web, including: real-time data, current events, technical documentation, API references, package information, best practices, troubleshooting guides, or any factual information not in your knowledge base. Examples:\n\n<example>\nContext: User asks about current status of a service\nuser: "Is Slack having any outages right now?"\nassistant: "I'll use the web-research-specialist agent to check the current status of Slack services."\n<task tool_call with web-research-specialist agent to search for Slack status>\n</example>\n\n<example>\nContext: User needs information about a library or API\nuser: "What are the latest features in Python 3.13?"\nassistant: "Let me use the web-research-specialist agent to find information about Python 3.13's latest features."\n<task tool_call with web-research-specialist agent to research Python 3.13 features>\n</example>\n\n<example>\nContext: User asks about error messages or troubleshooting\nuser: "I'm getting a 'ratelimited' error from the Slack API. What does this mean?"\nassistant: "I'll use the web-research-specialist agent to research this specific Slack API error and find solutions."\n<task tool_call with web-research-specialist agent to investigate Slack API rate limiting>\n</example>\n\n<example>\nContext: User mentions a specific technology or tool you should verify\nuser: "Can we use the httpx library for async requests?"\nassistant: "Let me use the web-research-specialist agent to verify httpx's async capabilities and best practices."\n<task tool_call with web-research-specialist agent to research httpx async functionality>\n</example>\n\nIMPORTANT: Use this agent proactively - don't wait for the user to explicitly ask for web research. If answering a question would benefit from current or verified web information, invoke this agent immediately.
 tools: Glob, Grep, Read, WebFetch, TodoWrite, WebSearch, BashOutput, KillShell, ListMcpResourcesTool, ReadMcpResourceTool
-{# Free EnMaaS model (config.jsonc enmaas.enabled) — DeepSeek alternative:
-   rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 #}
+{# Free EnMaaS model (config.jsonc enmaas.enabled) — Inkling alternative:
+   rits/thinkingmachines/Inkling-2-Small #}
 model: {{ "rits/zai-org/glm-5-3" if enmaas_enabled else "sonnet" }}
 color: green
 {% else %}
@@ -17,8 +17,8 @@ description: >
   explicitly ask for web research. If answering a question would benefit
   from current or verified web information, invoke this agent immediately.
 mode: subagent
-{# Free EnMaaS model (config.jsonc enmaas.enabled) — DeepSeek alternative:
-   enmaas-free/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 #}
+{# Free EnMaaS model (config.jsonc enmaas.enabled) — Inkling alternative:
+   enmaas-free/rits/thinkingmachines/Inkling-2-Small #}
 model: {{ "enmaas-free/rits/zai-org/glm-5-3" if enmaas_enabled else "openai/gpt-6-luna" }}
 permissions:
   # OpenCode v2: ordered {action, resource, effect} rules, last match wins,

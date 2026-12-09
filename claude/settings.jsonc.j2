@@ -32,12 +32,14 @@
     // unbilled if EnMaaS ever passes the field through.
     // Classifier details: see claude/auto-mode-classifier.md.
     "CLAUDE_CODE_AUTO_MODE_SERVER": "0",
-    // Auto-mode classifier pinned to the free DeepSeek model: sonnet-5-class
-    // speed (measured 1.15-2.8s per decision vs 15.6-27.7s on GLM) without
-    // Claude quota. Pinned means no demotion — an unavailable model denies
-    // instead of falling back; comment this out to use the billed sonnet-5
-    // default, which degrades to the session model. EnMaaS-only model id.
-    "CLAUDE_CODE_AUTO_MODE_MODEL": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017[1m]"
+    // Auto-mode classifier pinned to the free Inkling model to keep it off
+    // the Claude quota (the predecessor DeepSeek pin measured sonnet-5-class
+    // speed, 1.15-2.8s per decision vs 15.6-27.7s on GLM; Inkling latency
+    // not yet measured — see claude/auto-mode-classifier.md). Pinned means
+    // no demotion — an unavailable model denies instead of falling back;
+    // comment this out to use the billed sonnet-5 default, which degrades
+    // to the session model. EnMaaS-only model id.
+    "CLAUDE_CODE_AUTO_MODE_MODEL": "rits/thinkingmachines/Inkling-2-Small[1m]"
 {% else %}
     // enmaas disabled (config.jsonc): Vertex via gcloud ADC
     "CLAUDE_CODE_USE_VERTEX": "1"
@@ -78,9 +80,9 @@
     }
   },
 {% if enmaas_enabled %}
-  // default: the free, vision-capable EnMaaS DeepSeek ([1m] = 1M context
-  // alias; GLM is text-only)
-  "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017[1m]",
+  // default: the free, vision-capable EnMaaS Inkling 2 Small ([1m] = 1M
+  // context alias; GLM is text-only)
+  "model": "rits/thinkingmachines/Inkling-2-Small[1m]",
 {% else %}
   "model": "claude-sonnet-5-5",
 {% endif %}
@@ -88,16 +90,18 @@
     "options": [
 {% if enmaas_enabled %}
       {
-        // kept as an option next to the DeepSeek default — text-only
+        // kept as an option next to the Inkling default — text-only
         "model": "rits/zai-org/glm-5-3[1m]",
         "label": "GLM 5.3",
         "description": "Hosted via EnMaaS"
       },
       {
-        // the default — vision-capable over EnMaaS's anthropic-compatible
-        // endpoint (verified), unlike GLM
-        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017[1m]",
-        "label": "DeepSeek V4.1 Flash",
+        // the default (Thinking Machines) — vision-capable, 1M context
+        // (1048576, confirmed via the API's overflow error). Verified live
+        // over EnMaaS's anthropic-compatible endpoint: thinking blocks,
+        // image input.
+        "model": "rits/thinkingmachines/Inkling-2-Small[1m]",
+        "label": "Inkling 2 Small",
         "description": "Hosted via EnMaaS"
       },
       {
@@ -109,15 +113,6 @@
         // CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 for the session.
         "model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4[1m]",
         "label": "Muse Spark Open 816B",
-        "description": "Hosted via EnMaaS"
-      },
-      {
-        // fourth free option (Thinking Machines) — vision-capable, 1M
-        // context (1048576, confirmed via the API's overflow error).
-        // Verified live over EnMaaS's anthropic-compatible endpoint:
-        // thinking blocks, image input.
-        "model": "rits/thinkingmachines/Inkling-2-Small[1m]",
-        "label": "Inkling 2 Small",
         "description": "Hosted via EnMaaS"
       }
 {% else %}

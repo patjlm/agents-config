@@ -147,7 +147,7 @@ default is high); the `developer` role works; `maxOutputTokens`
 ranges up to but excluding 1048577. Cost is the Vertex list rate passed
 through by EnMaaS ($3 input / $15 output per 1M tokens, cache read $0.15,
 cache write $3.75) — it counts against the monthly AI budget, unlike GLM,
-DeepSeek and Muse Spark.
+Muse Spark and Inkling 2 Small.
 
 ## vertex provider quirks
 
@@ -164,8 +164,8 @@ DeepSeek and Muse Spark.
 ## Verifying
 
 ```sh
-pi --list-models enmaas          # enmaas-glm/deepseek/muse/openai/anthropic (+ litellm)
-pi -p "Reply with exactly: ok"   # live EnMaaS DeepSeek round-trip (the default)
+pi --list-models enmaas          # enmaas-glm/muse/inkling/openai/anthropic (+ litellm)
+pi -p "Reply with exactly: ok"   # live EnMaaS Inkling round-trip (the default)
 # anthropic provider (one per model family):
 pi -p --no-session --provider enmaas-anthropic --model claude-opus-5-5 -- "Reply with exactly: ok"
 pi -p --no-session --provider enmaas-anthropic --model claude-sonnet-5-5 -- "Reply with exactly: ok"
@@ -232,7 +232,7 @@ Do not put it in the MCP `environment` as `{env:…}`: pi renders that to
 Images: the Slack server has no attachment tool, so `slack.py image <channel>
 <ts> [--index N]` downloads the attachment to `/tmp/slack-image-*` with the
 xoxc/xoxd tokens; the agent `read`s that path, pi sends images as attachments,
-and the DeepSeek EnMaaS model accepts them.
+and the Inkling EnMaaS model accepts them.
 
 ### Helper and approvals
 
