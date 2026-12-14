@@ -39,6 +39,12 @@
 - Delegate lengthy or data-heavy work (research, large searches, scans) to sub-agents: the whole task from step 1, matched by the agent's description — no quick exploratory commands first.
 - Keep in the main thread: decisions, work needing conversation context, anything smaller than the delegation overhead.
 
+## Web search delegation
+
+- Use your own search tool first. When it is missing or rate-limited, delegate.
+- In T3 Code, delegate web research to an opencode child: `delegate_task` with provider `opencode`, model `enmaas-free/rits/zai-org/glm-5-3` (free). OpenCode's `websearch` is client-side, works on EnMaaS models, needs no API key.
+- Claude Code's `WebSearch` is server-side and fails over EnMaaS (400: tool type `web_search_20250305` not supported). Never route searches to a claude child.
+
 # Self-improvement
 
 After a task: if something failed, felt awkward, or a skill/doc step was unclear, redundant, or mis-ordered, propose a concrete diff (skill, CLAUDE.md/AGENTS.md, project docs) — never apply without approval. Otherwise move on.

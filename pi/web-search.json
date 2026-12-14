@@ -1,5 +1,8 @@
 {
-  "provider": "duckduckgo",
+  "searchRouting": {
+    "providers": ["duckduckgo", "keenable"],
+    "fallbackOn": ["quota", "invalid-response"]
+  },
   "workflow": "none",
   "fetchRouting": {
     "providers": ["http"],
